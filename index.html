@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CX Safari Consultivo | Grupo Ayvi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --genesys-orange: #ff4f1f;
+      --genesys-orange-soft: #fff3ed;
+      --genesys-orange-dark: #c73a15;
+      --ink: #142033;
+      --muted: #64748b;
+      --bg: #f6f7fb;
+      --panel: #ffffff;
+      --line: #e7ebf2;
+      --slate: #0f172a;
+      --blue: #246bfe;
+      --teal: #12b3a8;
+      --purple: #6f4cff;
+      --gold: #ffb020;
+      --green: #14a66b;
+    }
+    * { font-family: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--ink); overflow-x: hidden; }
+    .top-orb { position: fixed; width: 520px; height: 520px; border-radius: 999px; background: radial-gradient(circle, rgba(255,79,31,.18), transparent 64%); top: -210px; right: -170px; z-index: -1; }
+    .bottom-orb { position: fixed; width: 620px; height: 620px; border-radius: 999px; background: radial-gradient(circle, rgba(36,107,254,.13), transparent 65%); bottom: -320px; left: -260px; z-index: -1; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 79, 31, .22), transparent 27%),
+        radial-gradient(circle at 88% 12%, rgba(18, 179, 168, .18), transparent 24%),
+        radial-gradient(circle at 58% 78%, rgba(111, 76, 255, .18), transparent 28%),
+        linear-gradient(135deg, #111827 0%, #19243a 44%, #29150f 100%);
+    }
+    .hero-video-bg { position:absolute; inset:0; z-index:0; opacity:.30; pointer-events:none; overflow:hidden; }
+    .hero-video-bg iframe { position:absolute; top:50%; left:50%; width:120vw; height:67.5vw; min-width:177.78vh; min-height:100vh; transform:translate(-50%,-50%); filter:saturate(1.05) contrast(1.08); }
+    .hero-scrim { position:absolute; inset:0; z-index:1; background:linear-gradient(90deg, rgba(15,23,42,.92), rgba(15,23,42,.72) 43%, rgba(255,79,31,.32)); }
+    .glass { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(18px); }
+    .nav-link { color: #475569; font-size: .88rem; font-weight: 700; transition: .2s ease; }
+    .nav-link:hover { color: var(--genesys-orange); }
+    .brand-mark { background: conic-gradient(from 210deg, var(--genesys-orange), #ffb020, #ff4f1f); }
+    .card { background: rgba(255,255,255,.93); border: 1px solid var(--line); box-shadow: 0 18px 55px rgba(15, 23, 42, .07); }
+    .soft-card { background: #fff; border: 1px solid #edf1f7; box-shadow: 0 10px 28px rgba(15, 23, 42, .045); }
+    .section-kicker { color: var(--genesys-orange); letter-spacing: .14em; text-transform: uppercase; font-size: .75rem; font-weight: 900; }
+    .chip { display:inline-flex; align-items:center; gap:.45rem; border-radius:999px; padding:.45rem .85rem; font-size:.78rem; font-weight:900; border:1px solid rgba(255,255,255,.25); }
+    .chip-light { background:#fff; color:#334155; border:1px solid #e5eaf2; }
+    .radar-ring { position: relative; width: 100%; aspect-ratio: 1; max-width: 430px; margin: auto; border-radius: 999px; background: radial-gradient(circle, rgba(255,79,31,.18) 0 17%, transparent 18% 32%, rgba(36,107,254,.10) 33% 48%, transparent 49% 63%, rgba(18,179,168,.10) 64% 78%, transparent 79%); border: 1px solid rgba(255,255,255,.16); }
+    .radar-ring:before, .radar-ring:after { content:""; position:absolute; inset: 12%; border:1px dashed rgba(255,255,255,.25); border-radius:999px; }
+    .radar-ring:after { inset: 28%; }
+    .radar-node { position:absolute; transform: translate(-50%, -50%); width: 108px; min-height: 72px; border-radius: 22px; padding: 12px; background: rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); backdrop-filter: blur(14px); text-align:center; }
+    .radar-node b { display:block; color:#fff; font-size:.92rem; line-height:1.1; }
+    .radar-node span { display:block; color:#cbd5e1; font-size:.72rem; margin-top:5px; }
+    .north { top: 8%; left: 50%; } .east { top: 50%; left: 92%; } .south { top: 92%; left: 50%; } .west { top: 50%; left: 8%; } .center { top: 50%; left: 50%; background: rgba(255,79,31,.24); }
+    .maturity-cell { border-radius: 18px; padding: 18px; border: 1px solid #e7ebf2; background: #fff; }
+    .maturity-cell strong { display:block; font-size:1.05rem; }
+    .level { display:inline-flex; margin-top:10px; padding:6px 10px; border-radius:999px; font-size:.72rem; font-weight:900; }
+    .level-low { background:#fff1f2; color:#be123c; }
+    .level-mid { background:#fffbeb; color:#b45309; }
+    .level-op { background:#ecfeff; color:#0e7490; }
+    .level-base { background:#eef2ff; color:#4338ca; }
+    .topic-btn { transition: all .22s ease; border: 1px solid transparent; }
+    .topic-btn.active { background: var(--genesys-orange-soft); color: #9a3412; border-color: #fed7aa; transform: translateX(4px); }
+    .topic-panel { display:none; animation: fadeIn .28s ease both; }
+    .topic-panel.active { display:block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .journey-line { position:relative; }
+    .journey-line:before { content:""; position:absolute; top:38px; left:7%; right:7%; height:2px; background:linear-gradient(90deg, rgba(255,79,31,.2), rgba(36,107,254,.35), rgba(18,179,168,.35)); }
+    .journey-step { position:relative; z-index:1; }
+    .step-dot { width:76px; height:76px; margin:auto; display:grid; place-items:center; border-radius: 26px; background:#fff; border:1px solid #e7ebf2; box-shadow:0 12px 30px rgba(15,23,42,.08); font-size:1.55rem; }
+    .table-wrap { overflow-x:auto; border-radius: 22px; border:1px solid #e7ebf2; }
+    table { width:100%; border-collapse:collapse; min-width: 760px; }
+    th { background:#f8fafc; color:#64748b; text-align:left; text-transform:uppercase; letter-spacing:.07em; font-size:.76rem; padding:15px; }
+    td { padding:15px; border-top:1px solid #eef2f7; color:#334155; vertical-align: top; }
+    .before-after { background: linear-gradient(135deg, #ffffff, #fff7ed); border:1px solid #fed7aa; }
+    .consult-note { background:#f8fafc; border:1px solid #e7ebf2; color:#475569; }
+    .metric-card { position:relative; overflow:hidden; }
+    .metric-card:after { content:""; position:absolute; width:110px; height:110px; right:-36px; top:-36px; border-radius:999px; background:rgba(255,79,31,.10); }
+    .map-grid { background-image: linear-gradient(#e8edf5 1px, transparent 1px), linear-gradient(90deg, #e8edf5 1px, transparent 1px); background-size: 26px 26px; }
+    .pulse { animation: pulse 2.3s infinite; }
+    @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(255,79,31,.35); } 70% { box-shadow:0 0 0 18px rgba(255,79,31,0); } 100% { box-shadow:0 0 0 0 rgba(255,79,31,0); } }
+  </style>
+</head>
+<body>
+  <div class="top-orb"></div>
+  <div class="bottom-orb"></div>
+
+  <header class="sticky top-0 z-50 bg-white/88 backdrop-blur-xl border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-5 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="brand-mark w-11 h-11 rounded-2xl flex items-center justify-center text-white font-black shadow-lg">CX</div>
+        <div>
+          <p class="font-black leading-tight">CX Safari Consultivo</p>
+          <p class="text-xs text-slate-500">Grupo Ayvi · Evolución CX sobre Genesys</p>
+        </div>
+      </div>
+      <nav class="hidden xl:flex items-center gap-6">
+        <a class="nav-link" href="#lectura">Lectura</a>
+        <a class="nav-link" href="#madurez">Madurez</a>
+        <a class="nav-link" href="#comparativo">Comparativo</a>
+        <a class="nav-link" href="#oportunidades">Oportunidades</a>
+        <a class="nav-link" href="#ruta">Ruta</a>
+        <a class="nav-link" href="#wem">WEM</a>
+        <a class="nav-link" href="#impacto">Impacto</a>
+        <a class="nav-link" href="#validacion">Validación</a>
+      </nav>
+      <span class="hidden md:inline-flex chip-light rounded-full px-4 py-2 text-sm font-black">Evolución sobre Genesys</span>
+    </div>
+  </header>
+
+  <section class="hero text-white">
+    <div class="hero-video-bg" aria-hidden="true">
+      <iframe width="560" height="315" src="https://www.youtube.com/embed/W_Uj58EhUsg?si=WVlKfBM-Tv0y-eJZ&autoplay=1&mute=1&controls=0&loop=1&playlist=W_Uj58EhUsg&playsinline=1&modestbranding=1&rel=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="max-w-7xl mx-auto px-5 py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center relative z-10">
+      <div>
+        <div class="flex flex-wrap gap-2 mb-7">
+          <span class="chip bg-white/10">Evolución sobre Genesys</span>
+          <span class="chip bg-white/10">Diagnóstico consultivo</span>
+          <span class="chip bg-white/10">WhatsApp · IA · WEM</span>
+        </div>
+        <h1 class="text-4xl lg:text-6xl font-black leading-tight mb-6">Grupo Ayvi: próximos movimientos para una experiencia conversacional más inteligente</h1>
+        <p class="text-lg lg:text-xl text-slate-200 leading-relaxed max-w-2xl">Este diagnóstico es una lectura consultiva: que busca priorizar oportunidades por canales digitales, mejor autoservicio, mayor visibilidad operacional y una experiencia más fluida para clientes, distribuidores y agentes.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#oportunidades" class="rounded-full bg-orange-500 hover:bg-orange-600 px-6 py-3 font-black transition">Explorar oportunidades</a>
+          <a href="#ruta" class="rounded-full bg-white/10 hover:bg-white/20 border border-white/20 px-6 py-3 font-black transition">Ver ruta de evolución</a>
+        </div>
+      </div>
+      <div class="glass rounded-[2rem] p-6 lg:p-8">
+        <p class="text-sm uppercase tracking-widest text-orange-200 font-black mb-6">Mapa de valor CX</p>
+        <div class="radar-ring">
+          <div class="radar-node north"><b>WhatsApp</b><span>Canal estratégico</span></div>
+          <div class="radar-node east"><b>WEM</b><span>Gestión operativa</span></div>
+          <div class="radar-node south"><b>Journey</b><span>Visibilidad end-to-end</span></div>
+          <div class="radar-node west"><b>IA</b><span>Autoservicio</span></div>
+          <div class="radar-node center pulse"><b>Genesys</b><span>Base a potenciar</span></div>
+        </div>
+        <div class="consult-note rounded-2xl p-5 mt-7 text-sm leading-relaxed text-slate-200 bg-white/10 border-white/20">
+          La base tecnológica actual permite priorizar movimientos de madurez con impacto incremental: ampliar canales digitales, automatizar motivos recurrentes, fortalecer la experiencia de agentes y mejorar la visibilidad del journey.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-5 py-14 space-y-20">
+    <section id="lectura" class="grid lg:grid-cols-3 gap-8 items-start">
+      <div class="lg:col-span-1">
+        <p class="section-kicker">01 · Lectura ejecutiva</p>
+        <h2 class="text-3xl lg:text-4xl font-black mt-3">Siguientes mejores movimientos para acelerar la madurez CX.</h2>
+        <p class="text-slate-600 mt-5 leading-relaxed">Para comenzar debemos hacernos una pregunta: ¿cómo llevar la operación a mayor madurez digital sin interrumpir el modelo actual?</p>
+      </div>
+      <div class="lg:col-span-2 grid md:grid-cols-2 gap-4">
+        <div class="soft-card rounded-3xl p-6 metric-card">
+          <p class="text-sm font-black text-orange-600 uppercase tracking-wider">Base actual</p>
+          <h3 class="text-xl font-black mt-2">Operación con Genesys</h3>
+          <p class="text-slate-600 mt-3">Genesys es una plataforma sobre la cual se puede evolucionar hacia nuevos casos de uso y mayor adopción digital en la experiencia del cliente.</p>
+        </div>
+        <div class="soft-card rounded-3xl p-6 metric-card">
+          <p class="text-sm font-black text-orange-600 uppercase tracking-wider">Área de oportunidad</p>
+          <h3 class="text-xl font-black mt-2">WhatsApp como puerta de entrada</h3>
+          <p class="text-slate-600 mt-3">Formalizar WhatsApp ayudaría a capturar demanda, reducir esfuerzo y atender mejor a distribuidores.</p>
+        </div>
+        <div class="soft-card rounded-3xl p-6 metric-card">
+          <p class="text-sm font-black text-orange-600 uppercase tracking-wider">Siguiente nivel</p>
+          <h3 class="text-xl font-black mt-2">IA conversacional y knowledge</h3>
+          <p class="text-slate-600 mt-3">Los casos repetitivos pueden resolverse con bots, FAQs y escalación contextual.</p>
+        </div>
+        <div class="soft-card rounded-3xl p-6 metric-card">
+          <p class="text-sm font-black text-orange-600 uppercase tracking-wider">Disciplina operativa</p>
+          <h3 class="text-xl font-black mt-2">WEM para productividad y calidad</h3>
+          <p class="text-slate-600 mt-3">Al crecer canales digitales, WEM ayuda a planear capacidad, medir calidad y habilitar coaching.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="madurez" class="card rounded-[2rem] p-6 lg:p-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
+        <div>
+          <p class="section-kicker">02 · Matriz de madurez observable</p>
+          <h2 class="text-3xl font-black mt-3">Oportunidades de evolución observables</h2>
+        </div>
+        <p class="text-slate-600 max-w-2xl">Esto es lo que nos encontramos en el presente.</p>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="maturity-cell"><strong>Voz</strong><p class="text-sm text-slate-600 mt-2">Canal operativo relevante para atención.</p><span class="level level-base">Base estable</span></div>
+        <div class="maturity-cell"><strong>Email</strong><p class="text-sm text-slate-600 mt-2">Disponible para solicitudes formales.</p><span class="level level-base">Base estable</span></div>
+        <div class="maturity-cell"><strong>WhatsApp</strong><p class="text-sm text-slate-600 mt-2">No se identifica como canal digital principal.</p><span class="level level-op">Oportunidad alta</span></div>
+        <div class="maturity-cell"><strong>Webchat</strong><p class="text-sm text-slate-600 mt-2">Presencia limitada o inconsistente.</p><span class="level level-op">Oportunidad</span></div>
+        <div class="maturity-cell"><strong>Redes sociales</strong><p class="text-sm text-slate-600 mt-2">Interacción de servicio no completamente visible.</p><span class="level level-mid">A reforzar</span></div>
+        <div class="maturity-cell"><strong>IA conversacional</strong><p class="text-sm text-slate-600 mt-2">Potencial para absorber solicitudes repetitivas.</p><span class="level level-op">Expansión</span></div>
+        <div class="maturity-cell"><strong>Journey Analytics</strong><p class="text-sm text-slate-600 mt-2">Oportunidad para medir fricción y abandono.</p><span class="level level-op">Expansión</span></div>
+        <div class="maturity-cell"><strong>WEM</strong><p class="text-sm text-slate-600 mt-2">Palanca para capacidad, calidad y coaching.</p><span class="level level-op">Expansión</span></div>
+      </div>
+    </section>
+
+    <section id="comparativo" class="card rounded-[2rem] p-6 lg:p-8 map-grid">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
+        <div>
+          <p class="section-kicker">03 · Comparativo de canales digitales</p>
+          <h2 class="text-3xl font-black mt-3">Lectura pública frente a marcas de referencia del sector</h2>
+        </div>
+        <p class="text-slate-600 max-w-2xl">El comparativo se presenta para identificar patrones de mercado que pueden orientar la evolución digital de atención, servicio comercial y experiencia para distribuidores.</p>
+      </div>
+      <div class="table-wrap bg-white">
+        <table>
+          <thead>
+            <tr>
+              <th>Capacidad observable</th>
+              <th>Ayvi</th>
+              <th>Bachoco</th>
+              <th>Sukarne</th>
+              <th>Lectura para evolución</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>WhatsApp como canal de atención</b></td>
+              <td>Oportunidad de hacerlo más visible y estratégico</td>
+              <td>Visible como canal digital</td>
+              <td>Visible como canal digital</td>
+              <td>WhatsApp puede convertirse en la puerta de entrada para clientes, distribuidores y solicitudes comerciales.</td>
+            </tr>
+            <tr>
+              <td><b>Bot en WhatsApp</b></td>
+              <td>Potencial de automatización gradual</td>
+              <td>Automatización básica observable</td>
+              <td>Automatización más avanzada observable</td>
+              <td>Un bot por intención permitiría contener preguntas frecuentes y preparar mejor la atención humana.</td>
+            </tr>
+            <tr>
+              <td><b>Atención 24/7</b></td>
+              <td>Oportunidad de ampliar disponibilidad digital</td>
+              <td>Disponibilidad parcial</td>
+              <td>Disponibilidad parcial</td>
+              <td>El autoservicio puede extender cobertura sin depender completamente de horarios de agente.</td>
+            </tr>
+            <tr>
+              <td><b>Webchat</b></td>
+              <td>Presencia limitada o inconsistente</td>
+              <td>No visible como canal principal</td>
+              <td>No visible como canal principal</td>
+              <td>La prioridad no necesariamente es sumar más canales, sino orquestar mejor los canales con mayor adopción.</td>
+            </tr>
+            <tr>
+              <td><b>Captura de leads</b></td>
+              <td>Principalmente manual o no visible públicamente</td>
+              <td>Apoyada en WhatsApp</td>
+              <td>Apoyada en WhatsApp</td>
+              <td>La captura estructurada desde WhatsApp puede mejorar seguimiento, trazabilidad y priorización comercial.</td>
+            </tr>
+            <tr>
+              <td><b>Automatización</b></td>
+              <td>Oportunidad de expansión sobre la base Genesys</td>
+              <td>Madurez media observable</td>
+              <td>Madurez media-alta observable</td>
+              <td>La evolución puede enfocarse en motivos repetitivos: dónde comprar, productos, distribuidores, cotizaciones, pedidos y reclamos.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid lg:grid-cols-3 gap-5 mt-8">
+        <div class="before-after rounded-3xl p-6">
+          <p class="text-sm uppercase tracking-widest text-orange-600 font-black mb-3">Oportunidad inmediata</p>
+          <h3 class="text-xl font-black">Convertir WhatsApp en un frente conversacional integrado.</h3>
+          <p class="text-slate-600 mt-3">El canal puede clasificar intención, resolver consultas frecuentes y transferir al agente con contexto.</p>
+        </div>
+        <div class="before-after rounded-3xl p-6">
+          <p class="text-sm uppercase tracking-widest text-orange-600 font-black mb-3">Oportunidad operativa</p>
+          <h3 class="text-xl font-black">Liberar capacidad humana en solicitudes repetitivas.</h3>
+          <p class="text-slate-600 mt-3">FAQ, knowledge base y bots permiten absorber preguntas recurrentes sin degradar cercanía.</p>
+        </div>
+        <div class="before-after rounded-3xl p-6">
+          <p class="text-sm uppercase tracking-widest text-orange-600 font-black mb-3">Oportunidad de visibilidad</p>
+          <h3 class="text-xl font-black">Medir intención, abandono, motivos y desempeño por journey.</h3>
+          <p class="text-slate-600 mt-3">Journey Analytics ayuda a priorizar mejoras con datos y no solo con percepción operacional.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="oportunidades" class="grid lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-4 card rounded-[2rem] p-5 sticky top-24">
+        <p class="section-kicker px-3 pt-2">04 · Oportunidades de valor</p>
+        <h2 class="text-3xl font-black px-3 mt-3 mb-5">Palancas para ampliar valor con Genesys</h2>
+        <div class="space-y-2" id="topicNav">
+          <button class="topic-btn active w-full text-left rounded-2xl px-4 py-4 font-black" data-topic="wa">1. WhatsApp First</button>
+          <button class="topic-btn w-full text-left rounded-2xl px-4 py-4 font-black" data-topic="bot">2. Automatización gradual</button>
+          <button class="topic-btn w-full text-left rounded-2xl px-4 py-4 font-black" data-topic="journey">3. Journey Intelligence</button>
+          <button class="topic-btn w-full text-left rounded-2xl px-4 py-4 font-black" data-topic="adoption">4. Adopción y expansión</button>
+        </div>
+      </div>
+      <div class="lg:col-span-8 card rounded-[2rem] p-6 lg:p-8 min-h-[520px]">
+        <div class="topic-panel active" data-panel="wa">
+          <p class="section-kicker">Puerta digital principal</p>
+          <h3 class="text-3xl font-black mt-3">WhatsApp First para clientes y distribuidores</h3>
+          <p class="text-slate-600 mt-4 leading-relaxed">La oportunidad es que WhatsApp no sea “un canal adicional”, sino un frente conversacional integrado a Genesys para clasificar intención, resolver consultas frecuentes y dirigir oportunidades comerciales.</p>
+          <div class="grid md:grid-cols-2 gap-4 mt-8">
+            <div class="soft-card rounded-2xl p-5"><b>Menú por intención</b><p class="text-slate-600 mt-2">Comprar, cotizar, producto, distribuidor, pedido, reclamo.</p></div>
+            <div class="soft-card rounded-2xl p-5"><b>Catálogo conversacional</b><p class="text-slate-600 mt-2">Respuestas rápidas para productos y disponibilidad.</p></div>
+            <div class="soft-card rounded-2xl p-5"><b>Captura de leads</b><p class="text-slate-600 mt-2">Datos estructurados antes de llegar al agente.</p></div>
+            <div class="soft-card rounded-2xl p-5"><b>Escalación contextual</b><p class="text-slate-600 mt-2">El agente recibe motivo, datos y conversación previa.</p></div>
+          </div>
+        </div>
+        <div class="topic-panel" data-panel="bot">
+          <p class="section-kicker">Automatización gradual</p>
+          <h3 class="text-3xl font-black mt-3">Bots para liberar capacidad sin perder cercanía</h3>
+          <p class="text-slate-600 mt-4 leading-relaxed">La automatización debe iniciar por casos de bajo riesgo y alta repetición. Así se reduce carga operativa mientras se conserva una experiencia humana en casos sensibles.</p>
+          <div class="table-wrap mt-8 bg-white">
+            <table>
+              <thead><tr><th>Caso de uso</th><th>Valor esperado</th><th>Enfoque consultivo</th></tr></thead>
+              <tbody>
+                <tr><td class="font-bold">Dónde comprar</td><td>Deflexión rápida</td><td>Resolver sin llamada cuando la intención es simple.</td></tr>
+                <tr><td class="font-bold">Distribuidor cercano</td><td>Captura comercial</td><td>Convertir búsqueda en lead accionable.</td></tr>
+                <tr><td class="font-bold">Cotizaciones</td><td>Lead qualification</td><td>Recolectar datos mínimos antes de enrutar.</td></tr>
+                <tr><td class="font-bold">Seguimiento de pedidos</td><td>Menos contactos repetitivos</td><td>Automatizar consulta de estado y excepciones.</td></tr>
+                <tr><td class="font-bold">Reclamos / calidad</td><td>Priorización</td><td>Clasificar urgencia y asegurar trazabilidad.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="topic-panel" data-panel="journey">
+          <p class="section-kicker">Journey Intelligence</p>
+          <h3 class="text-3xl font-black mt-3">Ver fricciones antes de que se vuelvan volumen</h3>
+          <p class="text-slate-600 mt-4 leading-relaxed">La conversación puede centrarse en mejorar la visibilidad: qué buscan los clientes, dónde abandonan, qué motivos crecen y qué interacciones podrían resolverse antes de llegar a voz.</p>
+          <div class="grid md:grid-cols-2 gap-4 mt-8">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5"><b>Señales de intención</b><p class="text-slate-600 mt-2">Motivos, palabras clave, categorías de contacto.</p></div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5"><b>Abandono digital</b><p class="text-slate-600 mt-2">Puntos donde el cliente no completa el journey.</p></div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5"><b>Escalaciones</b><p class="text-slate-600 mt-2">Cuándo y por qué se requiere agente.</p></div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5"><b>Oportunidades comerciales</b><p class="text-slate-600 mt-2">Leads capturados y segmentos con mayor demanda.</p></div>
+          </div>
+        </div>
+        <div class="topic-panel" data-panel="adoption">
+          <p class="section-kicker">Adopción y expansión</p>
+          <h3 class="text-3xl font-black mt-3">Hacer más visible el impacto de Genesys en el resultado de negocio</h3>
+          <p class="text-slate-600 mt-4 leading-relaxed">El objetivo es habilitar una conversación de valor: identificar capacidades disponibles, capacidades por activar y oportunidades de expansión alineadas a KPIs de atención, ventas y operación.</p>
+          <div class="grid md:grid-cols-3 gap-4 mt-8">
+            <div class="soft-card rounded-2xl p-5"><b>Adopción</b><p class="text-slate-600 mt-2">¿Qué se usa hoy y con qué profundidad?</p></div>
+            <div class="soft-card rounded-2xl p-5"><b>Optimización</b><p class="text-slate-600 mt-2">¿Qué puede mejorar con configuración, journeys y reporting?</p></div>
+            <div class="soft-card rounded-2xl p-5"><b>Expansión</b><p class="text-slate-600 mt-2">¿Qué capacidades nuevas generan impacto incremental?</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ruta" class="card rounded-[2rem] p-6 lg:p-8">
+      <p class="section-kicker">05 · Ruta de evolución</p>
+      <h2 class="text-3xl font-black mt-3 mb-10">De contacto tradicional a ecosistema conversacional</h2>
+      <div class="journey-line grid md:grid-cols-4 gap-8 text-center">
+        <div class="journey-step">
+          <div class="step-dot">1</div>
+          <h3 class="font-black text-xl mt-5">Fortify</h3>
+          <p class="text-slate-600 mt-2">FAQ, base de conocimiento y WhatsApp integrado.</p>
+        </div>
+        <div class="journey-step">
+          <div class="step-dot">2</div>
+          <h3 class="font-black text-xl mt-5">Amplify</h3>
+          <p class="text-slate-600 mt-2">Bot, menús inteligentes y escalación con contexto.</p>
+        </div>
+        <div class="journey-step">
+          <div class="step-dot">3</div>
+          <h3 class="font-black text-xl mt-5">Empower</h3>
+          <p class="text-slate-600 mt-2">Agent Assist, respuestas sugeridas y coaching.</p>
+        </div>
+        <div class="journey-step">
+          <div class="step-dot">4</div>
+          <h3 class="font-black text-xl mt-5">Optimize</h3>
+          <p class="text-slate-600 mt-2">Journey Analytics, Text/Speech Analytics y routing predictivo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="wem" class="grid lg:grid-cols-2 gap-8 items-start">
+      <div>
+        <p class="section-kicker">06 · WEM como habilitador</p>
+        <h2 class="text-3xl lg:text-4xl font-black mt-3">Cuando el canal digital crece, la operación necesita más precisión.</h2>
+        <p class="text-slate-600 mt-5 leading-relaxed">WEM es una evolución natural: si WhatsApp y bots aumentan interacciones digitales, la operación necesitará planear capacidad, medir calidad y acompañar a los agentes con mayor inteligencia.</p>
+        <div class="consult-note rounded-3xl p-6 mt-6">
+          <p class="font-black text-slate-800">Enfoque de evolución operativa</p>
+          <p class="mt-2">El crecimiento digital no solo cambia el canal; también cambia la forma de operar. WEM permite que la expansión digital mantenga cobertura, consistencia, calidad y una mejor experiencia para los agentes.</p>
+        </div>
+      </div>
+      <div class="card rounded-[2rem] p-6 lg:p-8 space-y-5">
+        <div class="rounded-2xl border border-slate-200 p-5 bg-white">
+          <h3 class="font-black text-xl">Workforce Management</h3>
+          <p class="text-slate-600 mt-2">Forecasting, scheduling y capacity planning para responder mejor a picos por canal, temporada y motivos de contacto.</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 p-5 bg-white">
+          <h3 class="font-black text-xl">Quality Management</h3>
+          <p class="text-slate-600 mt-2">Evaluaciones automáticas, Speech Analytics y coaching para escalar calidad sin depender solo de monitoreo manual.</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 p-5 bg-white">
+          <h3 class="font-black text-xl">AI Supervisor</h3>
+          <p class="text-slate-600 mt-2">AI Summary, AI Scoring y Sentiment Analysis para reducir administración e identificar señales tempranas de fricción.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="impacto" class="card rounded-[2rem] p-6 lg:p-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div>
+          <p class="section-kicker">07 · Hipótesis de impacto</p>
+          <h2 class="text-3xl font-black mt-3">Business case preliminar a validar internamente</h2>
+        </div>
+        <p class="text-slate-600 max-w-2xl">Estos rangos son hipótesis de conversación, no promesas de resultado. Deben validarse con volúmenes, AHT, SLAs, FCR, motivos de contacto y adopción actual de Genesys.</p>
+      </div>
+      <div class="grid lg:grid-cols-5 gap-8 items-center">
+        <div class="lg:col-span-3 h-[360px]"><canvas id="impactChart"></canvas></div>
+        <div class="lg:col-span-2 space-y-4">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5"><b>Llamadas repetitivas</b><p class="text-2xl font-black text-orange-600 mt-1">-20% a -40%</p><p class="text-slate-600 text-sm mt-1">Por autoservicio y contención digital.</p></div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5"><b>Tiempo de atención</b><p class="text-2xl font-black text-orange-600 mt-1">-15% a -25%</p><p class="text-slate-600 text-sm mt-1">Por contexto previo y asistencia al agente.</p></div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5"><b>Productividad agente</b><p class="text-2xl font-black text-orange-600 mt-1">+20%</p><p class="text-slate-600 text-sm mt-1">Por WEM, AI Summary y respuestas sugeridas.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-[2rem] bg-slate-900 text-white p-8 lg:p-10 overflow-hidden relative">
+      <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-orange-500/20"></div>
+      <div class="absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-blue-500/20"></div>
+      <div class="relative z-10 max-w-5xl">
+        <p class="uppercase tracking-widest text-orange-200 font-black text-sm">Síntesis ejecutiva</p>
+        <h2 class="text-3xl lg:text-5xl font-black mt-3 leading-tight">La base tecnológica actual puede evolucionar hacia una experiencia conversacional más visible, medible y escalable.</h2>
+        <p class="text-slate-300 text-lg mt-6 leading-relaxed">El siguiente nivel consiste en capturar más demanda digital, liberar capacidad humana, mejorar la experiencia de clientes y distribuidores, y dar mayor visibilidad a la operación mediante WhatsApp, automatización, WEM y analítica de journeys.</p>
+      </div>
+    </section>
+
+    <section id="validacion" class="consult-note rounded-[2rem] p-6 lg:p-8">
+      <p class="mt-7 leading-relaxed">Este CX Safari es una hipótesis externa y debe validarse con datos internos de operación, configuración actual, volúmenes, SLAs, motivos de contacto y prioridades comerciales. El valor está en priorizar mejoras de adopción, expansión y madurez digital sobre la plataforma Genesys existente.</p>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white">
+    <div class="max-w-7xl mx-auto px-5 py-8 flex flex-col md:flex-row justify-between gap-4 text-sm text-slate-500">
+      <p class="font-bold text-slate-700">CX Safari Consultivo · Grupo Ayvi</p>
+      <p>Evolución sobre Genesys · WhatsApp First · IA Conversacional · WEM · Journey Intelligence</p>
+    </div>
+  </footer>
+
+  <script>
+    const buttons = document.querySelectorAll('.topic-btn');
+    const panels = document.querySelectorAll('.topic-panel');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const topic = btn.dataset.topic;
+        buttons.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelector(`[data-panel="${topic}"]`).classList.add('active');
+      });
+    });
+
+    const ctx = document.getElementById('impactChart');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Llamadas repetitivas', 'Tiempo de atención', 'CSAT', 'FCR', 'Productividad', 'Contactos digitales'],
+        datasets: [{
+          label: 'Hipótesis de impacto (%)',
+          data: [-30, -20, 10, 15, 20, 300],
+          borderRadius: 16,
+          borderSkipped: false,
+          backgroundColor: ['#ff4f1f', '#ff7a45', '#246bfe', '#14a66b', '#6f4cff', '#ffb020']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => `${ctx.raw}%` } }
+        },
+        scales: {
+          y: { grid: { color: '#e7ebf2' }, ticks: { callback: value => value + '%' } },
+          x: { grid: { display: false }, ticks: { font: { weight: '700' } } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
